@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tip Pool Vote · Astra Rooftop</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#1d3251">
+  <link rel="icon" type="image/png" sizes="32x32" href="../assets/icon-32.png">
+  <link rel="apple-touch-icon" href="../assets/icon-180.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #1d3251;
+      --navy-soft: #3a4f70;
+      --navy-tint: #eef1f6;
+      --gray: #5e615d;
+      --gray-2: #8b8e89;
+      --line: #d3d8e0;
+      --line-2: #eceef2;
+      --paper: #ffffff;
+      --sand: #8a6a3b;
+      --sand-tint: #f6f1ea;
+      --danger: #a3261e;
+      --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+      --serif: "EB Garamond", Georgia, "Times New Roman", serif;
+      --sans: "Jost", system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0; background: var(--paper); color: var(--navy);
+      font-family: var(--serif); font-size: 17px; line-height: 1.45;
+      -webkit-font-smoothing: antialiased; min-height: 100vh;
+    }
+    body::before {
+      content: ""; position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background: url("../assets/astra-star.png") center 44% / min(80vw, 560px) no-repeat;
+      opacity: .05;
+    }
+    .page { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 0 18px 56px; }
+
+    header { text-align: center; padding: 26px 0 6px; }
+    header img { width: min(150px, 42vw); height: auto; display: block; margin: 0 auto; }
+    .kicker {
+      margin: 18px 0 0; font-family: var(--sans); font-weight: 500; font-size: 12px;
+      letter-spacing: .22em; text-transform: uppercase; color: var(--gray);
+    }
+    h1 {
+      font-family: var(--display); font-weight: 600; font-size: 36px; line-height: 1.08;
+      margin: 6px 0 12px; text-align: center; letter-spacing: .005em;
+    }
+    .explainer { color: var(--gray); font-size: 17px; text-align: center; margin: 0 auto 26px; max-width: 30em; }
+
+    .frame { border: 1px solid var(--navy); padding: 4px; background: rgba(255,255,255,.9); }
+    .card { border: 1px solid var(--line); padding: 22px 18px; }
+
+    .label {
+      display: block; font-family: var(--sans); font-weight: 500; font-size: 12px;
+      letter-spacing: .16em; text-transform: uppercase; margin: 0 0 8px;
+    }
+    .label .opt-tag { color: var(--gray-2); letter-spacing: .1em; }
+    input[type=text], textarea {
+      width: 100%; font: inherit; font-size: 17px; color: var(--navy); background: #fff;
+      border: 1px solid var(--line); border-radius: 0; padding: 12px 14px;
+    }
+    input[type=text]:focus, textarea:focus { outline: 2px solid var(--navy); outline-offset: 0; border-color: var(--navy); }
+    textarea { resize: vertical; min-height: 120px; line-height: 1.4; }
+    ::placeholder { color: var(--gray-2); }
+    .hint { font-size: 14.5px; color: var(--gray); margin: 7px 0 0; }
+    .section { margin-top: 24px; }
+
+    .options { display: grid; gap: 10px; }
+    .opt {
+      display: flex; align-items: center; gap: 14px; width: 100%; text-align: left;
+      font: inherit; color: inherit; background: #fff; cursor: pointer;
+      border: 1px solid var(--line); padding: 16px; border-radius: 0;
+      transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .opt:hover { border-color: var(--navy-soft); }
+    .opt .dot { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 1.5px solid var(--gray-2); display: grid; place-items: center; }
+    .opt .dot::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: transparent; }
+    .opt .t { display: block; font-family: var(--display); font-weight: 600; font-size: 23px; line-height: 1.1; }
+    .opt .s { display: block; font-size: 15px; color: var(--gray); margin-top: 2px; }
+    .opt[aria-pressed="true"] { border-color: var(--navy); box-shadow: inset 0 0 0 1px var(--navy); }
+    .opt[aria-pressed="true"] .dot { border-color: var(--navy); }
+    .opt[aria-pressed="true"] .dot::after { background: var(--navy); }
+    .opt[data-i="0"][aria-pressed="true"] { background: var(--navy-tint); }
+    .opt[data-i="1"][aria-pressed="true"] { background: var(--sand-tint); border-color: var(--sand); box-shadow: inset 0 0 0 1px var(--sand); }
+    .opt[data-i="1"][aria-pressed="true"] .dot { border-color: var(--sand); }
+    .opt[data-i="1"][aria-pressed="true"] .dot::after { background: var(--sand); }
+
+    .counter { font-family: var(--sans); font-size: 12px; color: var(--gray-2); text-align: right; margin-top: 4px; }
+
+    .submit {
+      width: 100%; margin-top: 24px; cursor: pointer;
+      font-family: var(--sans); font-weight: 500; font-size: 14px; letter-spacing: .18em; text-transform: uppercase;
+      color: #fff; background: var(--navy); border: 1px solid var(--navy); border-radius: 0; padding: 16px;
+    }
+    .submit:disabled { opacity: .4; cursor: not-allowed; }
+    .error { color: var(--danger); font-size: 15px; margin: 12px 0 0; min-height: 1em; text-align: center; }
+
+    .done { text-align: center; }
+    .done h2 { font-family: var(--display); font-weight: 600; font-size: 30px; margin: 0 0 4px; }
+    .done .you { color: var(--gray); margin: 0 0 22px; }
+    .results { text-align: left; }
+    .bar { margin: 14px 0; }
+    .bar .row { display: flex; justify-content: space-between; gap: 12px; font-size: 17px; margin-bottom: 6px; }
+    .bar .row b { font-family: var(--sans); font-weight: 500; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .track { height: 8px; background: var(--line-2); overflow: hidden; }
+    .fill { height: 100%; width: 0; transition: width .7s ease; }
+    .total { font-family: var(--sans); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--gray-2); margin-top: 14px; }
+    .link { background: none; border: 0; color: var(--navy); text-decoration: underline; text-underline-offset: 3px; font: inherit; font-size: 15px; padding: 0; cursor: pointer; margin-top: 20px; }
+
+    .closed { text-align: center; }
+    .closed h2 { font-family: var(--display); font-weight: 600; font-size: 28px; margin: 0 0 6px; }
+    .closed p { margin: 0; color: var(--gray); }
+
+    footer { text-align: center; font-family: var(--sans); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--gray-2); margin-top: 28px; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <img src="../assets/astra-logo.png" alt="Astra Rooftop" width="1032" height="801">
+      <p class="kicker">Team vote</p>
+    </header>
+
+    <h1>Should we pool our tips?</h1>
+    <p class="explainer">
+      Pooling means every tip from the shift goes into one pot and is split across the team
+      (for example by hours worked). Not pooling means each server keeps what their own tables leave.
+    </p>
+
+    <div class="frame" id="form-wrap">
+      <form class="card" id="vote-form" novalidate>
+        <label class="label" for="name">Your name</label>
+        <input type="text" id="name" autocomplete="name" maxlength="60" placeholder="First and last name" required>
+        <p class="hint">One vote per person. If you vote again, your new answer replaces the old one.</p>
+
+        <div class="section">
+          <span class="label" id="opts-label">Your vote</span>
+          <div class="options" id="options" role="group" aria-labelledby="opts-label"></div>
+        </div>
+
+        <div class="section">
+          <label class="label" for="reason">Your reasoning <span class="opt-tag">(optional)</span></label>
+          <textarea id="reason" maxlength="1000" placeholder="Why do you feel this way? How should the split work? Anything management should know?"></textarea>
+          <div class="counter"><span id="reason-count">0</span> / 1000</div>
+        </div>
+
+        <button type="submit" class="submit" id="submit" disabled>Submit my vote</button>
+        <p class="error" id="error" role="alert"></p>
+      </form>
+    </div>
+
+    <div class="frame hidden" id="done-wrap">
+      <div class="card done">
+        <h2 id="done-title">Thank you, your vote is in.</h2>
+        <p class="you" id="done-sub"></p>
+        <div class="results" id="results"></div>
+        <button class="link" id="again" type="button">Change my vote</button>
+      </div>
+    </div>
+
+    <div class="frame hidden" id="closed-wrap">
+      <div class="card closed">
+        <h2>Voting is closed</h2>
+        <p>Thank you to everyone who voted.</p>
+      </div>
+    </div>
+
+    <footer>Astra Rooftop · Staff only</footer>
+  </div>
+
+<script>
+(function () {
+  // Google Apps Script web app that writes votes to the Google Sheet.
+  var ENDPOINT = '';
+  var REQUIRE_REASON = false;
+
+  var OPTIONS = [
+    { id: 'pool', label: 'Yes, pool tips', sub: 'One pot, split across the team' },
+    { id: 'keep', label: 'No, keep my own tips', sub: 'I keep what my tables leave' }
+  ];
+  var COLORS = ['var(--navy)', 'var(--sand)'];
+
+  var $ = function (id) { return document.getElementById(id); };
+  var selected = null;
+
+  function api(method, body) {
+    if (!ENDPOINT) return Promise.reject(new Error('Voting is not connected yet. Please check back shortly.'));
+    var opts = method === 'POST'
+      ? { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }
+      : { method: 'GET' };
+    return fetch(ENDPOINT + (method === 'GET' ? '?action=status' : ''), opts)
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (!d.ok) throw new Error(d.error || 'Something went wrong.'); return d; });
+  }
+
+  function canSubmit() {
+    var nameOk = $('name').value.trim().length >= 2;
+    var reasonOk = !REQUIRE_REASON || $('reason').value.trim().length >= 3;
+    return !!selected && nameOk && reasonOk;
+  }
+  function refresh() { $('submit').disabled = !canSubmit(); }
+
+  // Options
+  OPTIONS.forEach(function (o, i) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.dataset.i = String(i);
+    b.dataset.id = o.id;
+    b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', o.label + ': ' + o.sub);
+    b.innerHTML = '<span class="dot"></span><span><span class="t"></span><span class="s"></span></span>';
+    b.querySelector('.t').textContent = o.label;
+    b.querySelector('.s').textContent = o.sub;
+    b.addEventListener('click', function () {
+      selected = o.id;
+      Array.prototype.forEach.call($('options').children, function (c) {
+        c.setAttribute('aria-pressed', c.dataset.id === o.id ? 'true' : 'false');
+      });
+      refresh();
+    });
+    $('options').appendChild(b);
+  });
+
+  if (REQUIRE_REASON) document.querySelector('.opt-tag').textContent = '';
+
+  $('name').addEventListener('input', refresh);
+  $('reason').addEventListener('input', function () {
+    $('reason-count').textContent = String($('reason').value.length);
+    refresh();
+  });
+  try { $('name').value = localStorage.getItem('astra-tipvote-name') || ''; } catch (_) {}
+
+  function renderResults(r) {
+    var box = $('results');
+    box.innerHTML = '';
+    if (!r) return;
+    r.options.forEach(function (o, i) {
+      var pct = r.total ? Math.round(o.count / r.total * 100) : 0;
+      var el = document.createElement('div');
+      el.className = 'bar';
+      el.innerHTML = '<div class="row"><span></span><b></b></div><div class="track"><div class="fill"></div></div>';
+      el.querySelector('span').textContent = o.label;
+      el.querySelector('b').textContent = pct + '% · ' + o.count;
+      el.querySelector('.fill').style.background = COLORS[i % COLORS.length];
+      box.appendChild(el);
+      requestAnimationFrame(function () { requestAnimationFrame(function () { el.querySelector('.fill').style.width = pct + '%'; }); });
+    });
+    var t = document.createElement('p');
+    t.className = 'total';
+    t.textContent = r.total + (r.total === 1 ? ' vote' : ' votes') + ' so far';
+    box.appendChild(t);
+  }
+
+  $('vote-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!canSubmit()) return;
+    $('error').textContent = '';
+    var btn = $('submit');
+    btn.disabled = true;
+    btn.textContent = 'Saving…';
+    api('POST', { name: $('name').value, option: selected, reason: $('reason').value })
+      .then(function (res) {
+        try { localStorage.setItem('astra-tipvote-name', $('name').value.trim()); } catch (_) {}
+        $('done-title').textContent = res.updated ? 'Your vote was updated.' : 'Thank you, your vote is in.';
+        $('done-sub').textContent = 'You voted: ' + res.choice + '.';
+        renderResults(res.results);
+        $('form-wrap').classList.add('hidden');
+        $('done-wrap').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      })
+      .catch(function (err) {
+        $('error').textContent = (err && err.message) || 'Something went wrong. Please try again.';
+      })
+      .then(function () {
+        btn.textContent = 'Submit my vote';
+        refresh();
+      });
+  });
+
+  $('again').addEventListener('click', function () {
+    $('done-wrap').classList.add('hidden');
+    $('form-wrap').classList.remove('hidden');
+  });
+
+  // If voting has been closed in the sheet's script, show that instead of the form.
+  if (ENDPOINT) {
+    api('GET').then(function (s) {
+      if (s.votingOpen === false) {
+        $('form-wrap').classList.add('hidden');
+        $('closed-wrap').classList.remove('hidden');
+      }
+    }).catch(function () {});
+  }
+})();
+</script>
+</body>
+</html>
