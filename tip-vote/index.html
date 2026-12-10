@@ -71,6 +71,7 @@
     textarea { resize: vertical; min-height: 120px; line-height: 1.4; }
     ::placeholder { color: var(--gray-2); }
     .hint { font-size: 14.5px; color: var(--gray); margin: 7px 0 0; }
+    .hint.anon { margin: 0; text-align: center; }
     .section { margin-top: 24px; }
 
     .options { display: grid; gap: 10px; }
@@ -133,14 +134,12 @@
     <h1>Should we pool our tips?</h1>
     <p class="explainer">
       Pooling means every tip from the shift goes into one pot and is split across the team
-      (for example by hours worked). Not pooling means each server keeps what their own tables leave.
+      (for example by hours worked). Not pooling means each server keeps the service charge from their own tables.
     </p>
 
     <div class="frame" id="form-wrap">
       <form class="card" id="vote-form" novalidate>
-        <label class="label" for="name">Your name</label>
-        <input type="text" id="name" autocomplete="name" maxlength="60" placeholder="First and last name" required>
-        <p class="hint">One vote per person. If you vote again, your new answer replaces the old one.</p>
+        <p class="hint anon">Your vote is anonymous. No names are collected. One vote per phone: if you vote again, your new answer replaces the old one.</p>
 
         <div class="section">
           <span class="label" id="opts-label">Your vote</span>
@@ -185,7 +184,7 @@
 
   var OPTIONS = [
     { id: 'pool', label: 'Yes, pool tips', sub: 'One pot, split across the team' },
-    { id: 'keep', label: 'No, keep my own tips', sub: 'I keep what my tables leave' }
+    { id: 'keep', label: 'No, keep my own tips', sub: 'I keep the service charge from my tables' }
   ];
   var COLORS = ['var(--navy)', 'var(--sand)'];
 
@@ -203,9 +202,8 @@
   }
 
   function canSubmit() {
-    var nameOk = $('name').value.trim().length >= 2;
     var reasonOk = !REQUIRE_REASON || $('reason').value.trim().length >= 3;
-    return !!selected && nameOk && reasonOk;
+    return !!selected && reasonOk;
   }
   function refresh() { $('submit').disabled = !canSubmit(); }
 
@@ -233,12 +231,24 @@
 
   if (REQUIRE_REASON) document.querySelector('.opt-tag').textContent = '';
 
-  $('name').addEventListener('input', refresh);
   $('reason').addEventListener('input', function () {
     $('reason-count').textContent = String($('reason').value.length);
     refresh();
   });
-  try { $('name').value = localStorage.getItem('astra-tipvote-name') || ''; } catch (_) {}
+  // Anonymous voter ID: random, kept on this phone so a re-vote replaces the old answer.
+  function voterId() {
+    var id = null;
+    try { id = localStorage.getItem('astra-tipvote-id'); } catch (_) {}
+    if (!id) {
+      var a = new Uint8Array(5);
+      (window.crypto || window.msCrypto).getRandomValues(a);
+      id = 'Anonymous ' + Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      try { localStorage.setItem('astra-tipvote-id', id); } catch (_) {}
+    }
+    return id;
+  }
+  var VOTER = voterId();
+  try { localStorage.removeItem('astra-tipvote-name'); } catch (_) {}
 
   function renderResults(r) {
     var box = $('results');
@@ -268,9 +278,8 @@
     var btn = $('submit');
     btn.disabled = true;
     btn.textContent = 'Saving…';
-    api('POST', { name: $('name').value, option: selected, reason: $('reason').value })
+    api('POST', { name: VOTER, option: selected, reason: $('reason').value })
       .then(function (res) {
-        try { localStorage.setItem('astra-tipvote-name', $('name').value.trim()); } catch (_) {}
         $('done-title').textContent = res.updated ? 'Your vote was updated.' : 'Thank you, your vote is in.';
         $('done-sub').textContent = 'You voted: ' + res.choice + '.';
         renderResults(res.results);
